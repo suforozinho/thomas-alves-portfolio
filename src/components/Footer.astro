@@ -1,0 +1,35 @@
+---
+import { hasCv, site } from '../site';
+---
+
+<footer class="mt-24 border-t border-border">
+  <div class="wrap flex flex-col gap-4 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+    <p>
+      {site.name} · {site.location} · {site.timeZone}
+    </p>
+    <ul class="flex flex-wrap gap-x-5 gap-y-2">
+      <li>
+        <a class="link" href={`mailto:${site.email}`}>
+          Email
+        </a>
+      </li>
+      <li>
+        <a class="link" href={site.linkedin} rel="me">
+          LinkedIn
+        </a>
+      </li>
+      <li>
+        <a class="link" href={site.github} rel="me">
+          GitHub
+        </a>
+      </li>
+      {hasCv && (
+        <li>
+          <a class="link" href={site.cvPath} download>
+            CV (PDF)
+          </a>
+        </li>
+      )}
+    </ul>
+  </div>
+</footer>

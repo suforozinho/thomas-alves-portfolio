@@ -1,0 +1,57 @@
+---
+import { site } from '../site';
+
+interface Props {
+  size?: 'md' | 'lg';
+}
+
+const { size = 'md' } = Astro.props;
+---
+
+<div class="copy-email flex flex-wrap items-center gap-x-3 gap-y-2">
+  <a
+    href={`mailto:${site.email}`}
+    class:list={[
+      'font-semibold break-all text-accent underline decoration-1 underline-offset-4 hover:decoration-2',
+      size === 'lg' ? 'text-xl' : 'text-lg',
+    ]}
+  >
+    {site.email}
+  </a>
+  <button type="button" class="btn copy-email-button" data-email={site.email} hidden>
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+      <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+      <path d="M5 15V6a2 2 0 0 1 2-2h8"></path>
+    </svg>
+    <span class="copy-email-label">Copy email</span>
+  </button>
+  <span class="copy-email-status sr-only" role="status" aria-live="polite"></span>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.copy-email')) {
+    const button = root.querySelector<HTMLButtonElement>('.copy-email-button');
+    const label = root.querySelector('.copy-email-label');
+    const status = root.querySelector('.copy-email-status');
+    if (!button || !label || !status || !navigator.clipboard) continue;
+
+    button.hidden = false;
+    let timer: number | undefined;
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.email ?? '');
+        label.textContent = 'Copied';
+        status.textContent = 'Email address copied to the clipboard.';
+      } catch {
+        label.textContent = 'Copy failed';
+        status.textContent = 'Could not copy. Select the address to copy it.';
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        label.textContent = 'Copy email';
+        status.textContent = '';
+      }, 2500);
+    });
+  }
+</script>

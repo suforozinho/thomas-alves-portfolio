@@ -1,0 +1,6 @@
+---
+// Code blocks can be wider than a phone screen. They scroll sideways, so keyboard users must be able to focus them.
+const { class: className, ...rest } = Astro.props;
+---
+
+<pre class={className} tabindex="0" {...rest}><slot /></pre>

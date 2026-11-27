@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../lib/projects';
+
+const projects = await getProjects();
+---
+
+<Base
+  title="Projects"
+  description="Four projects by Thomas Alves, each with a live demo, the code, and a case study of the decisions behind it."
+>
+  <div class="wrap pt-12 sm:pt-16">
+    <h1 class="text-2xl font-semibold">Projects</h1>
+    <p class="mt-4 max-w-[38rem] text-lg text-muted">
+      Each one has a live demo you can try without signing up, the full code, and a case study of the decisions behind
+      it.
+    </p>
+    <ul class="mt-10 grid gap-6 sm:grid-cols-2">
+      {projects.map((project, i) => (
+        <li class="flex">
+          <ProjectCard project={project} headingLevel="h2" eager={i < 2} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  headingLevel?: 'h2' | 'h3';
+  /** The first card on a page is above the fold on desktop, so it loads eagerly. */
+  eager?: boolean;
+}
+
+const { project, headingLevel: Heading = 'h3', eager = false } = Astro.props;
+const { title, result, stack, live, repo, cover } = project.data;
+const href = `/projects/${project.id}`;
+---
+
+<article class="card-lift flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
+  <a href={href} tabindex="-1" aria-hidden="true" class="block border-b border-border bg-sunken">
+    <Image
+      src={cover}
+      alt=""
+      widths={[400, 640, 880]}
+      sizes="(min-width: 64rem) 21rem, (min-width: 40rem) 50vw, calc(100vw - 2rem)"
+      class="aspect-[16/10] w-full object-cover object-[0_0]"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+    />
+  </a>
+  <div class="flex flex-1 flex-col gap-3 p-5">
+    <Heading class="text-lg font-semibold">
+      <a href={href} class="no-underline hover:text-accent hover:underline hover:underline-offset-4">
+        {title}
+      </a>
+    </Heading>
+    <p class="text-sm text-muted">{result}</p>
+    <ul class="flex flex-wrap gap-1.5" aria-label="Stack">
+      {stack.slice(0, 4).map((s) => (
+        <li class="tag">{s}</li>
+      ))}
+    </ul>
+    <ul class="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-2 text-sm font-medium">
+      <li>
+        <a class="link" href={href}>
+          Case study<span class="sr-only">: {title}</span>
+        </a>
+      </li>
+      <li>
+        <a class="link" href={live}>
+          Live demo<span class="sr-only">: {title}</span>
+        </a>
+      </li>
+      <li>
+        <a class="link" href={repo}>
+          Code<span class="sr-only">: {title} on GitHub</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</article>

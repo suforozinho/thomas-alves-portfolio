@@ -1,0 +1,10 @@
+---
+// Tables can be wider than a phone screen, so they scroll inside a region the keyboard can reach.
+const props = Astro.props;
+---
+
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls sideways">
+  <table {...props}>
+    <slot />
+  </table>
+</div>

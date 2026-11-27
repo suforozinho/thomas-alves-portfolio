@@ -1,0 +1,71 @@
+---
+title: Kanban
+summary: A multi-user Kanban board with drag and drop for mouse, touch and keyboard, GitHub sign-in and card dependencies.
+result: Keyboard drag and drop, row-locked moves, and a test that fails when the lock is removed.
+role: Solo project. Design, full stack and tests
+year: 2026
+stack: [Next.js 16, TypeScript, PostgreSQL, Prisma, Auth.js, dnd-kit, TanStack Query, Playwright]
+live: https://kanban-opal-three-93.vercel.app
+repo: https://github.com/suforozinho/kanban
+glance:
+  - A familiar idea, built to get the hard parts right. Ordering, concurrency, access control
+  - Drag and drop with mouse, touch or keyboard, with screen-reader announcements
+  - Moves show instantly and save in the background, without cards jumping back
+  - Cards can block each other, and dependency loops are rejected on the server
+  - Try the demo without signing up
+cover: ../../assets/projects/kanban.png
+coverAlt: Kanban board with To do, In progress and Done columns, two cards marked as blocked.
+order: 4
+featured: false
+---
+
+import Figure from '../../components/Figure.astro';
+import dialog from '../../assets/projects/kanban-card-dialog.png';
+
+## Problem
+
+A Kanban board is one of the most common portfolio projects, which is why I chose it. Everyone knows what it should do, so the interesting part is whether it does it correctly: cards that stay in the right order when two people move them at once, boards no one else can read, and drag and drop that works without a mouse.
+
+## Approach
+
+**The server decides the order.** Each card stores a fractional index key, so a move updates one row instead of renumbering the column. The browser sends where the card should go (a column and a position), not a key. The server works out the key from what's actually in the database.
+
+**Optimistic, but never jumping back.** A move is applied to the cache before the request goes out. When several moves are in flight, the board refetches only after the last one finishes, so an early response can't undo a later move. A failed request shows a message, and the refetch restores the real state.
+
+**Access control with no gaps.** Every data function takes the signed-in user's id and puts it in the query's `where` clause. There's no code path that loads a row by id and checks the owner afterwards. A missing board and someone else's board both return 404.
+
+```
+Browser                       Next.js                                Postgres
+BoardView ── fetch ─▶ route handlers (session, Zod)       ─▶  User, Board, Column,
+TanStack Query        src/server/*  every query filtered        Card, CardDependency
+dnd-kit               by owner id
+```
+
+## Challenges
+
+### Two moves into the same column at once
+
+Two simultaneous moves could both pick the same key. The move now runs in a transaction that locks the destination column row (`SELECT … FOR UPDATE`), so they run one after the other. An integration test drops 8 cards into one column at the same moment and checks that every key is unique. The test fails when the lock is removed, which is how I know it tests the right thing.
+
+### Dependency loops
+
+A card can be blocked by another card until the blocker reaches the last column. Before saving a dependency, the server walks the existing ones to make sure it doesn't create a loop (A blocks B blocks A). It locks the board first, so two requests at once can't create a loop together.
+
+<Figure
+  src={dialog}
+  alt="Card details dialog with a title, description and a list of cards that block it."
+  caption="Card details, with the cards that block it."
+/>
+
+### Sorting that depends on the database
+
+Keys are compared by code point in application code, not by the database's text collation, which may not sort `A` before `a`. If keys are ever broken by a bug or a manual edit, the next insert into that column spaces every card out again.
+
+## Outcome
+
+46 unit and component tests pass (run on 27 Nov 2026), covering ordering, dependency rules, validation and accessibility checks on the card and column. Integration tests run every API route against a real Postgres database. One signs in as user A and sends every route at user B's ids: each must return 404 and leave B's board unchanged. Playwright covers sign-in, creating and dragging a card, keyboard dragging, axe checks and the phone layout. All of it runs in CI on every push.
+
+## What I'd do differently
+
+- Start on the App Router. The first version was a Pages Router starter with local state only, and moving it over meant rewriting almost every file.
+- Plan for live updates from the start. Today the last write wins, and another person only sees a change on their next refetch.

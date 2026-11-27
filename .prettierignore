@@ -1,0 +1,7 @@
+dist/
+.astro/
+.lighthouseci/
+test-results/
+package-lock.json
+src/content/projects/*.mdx
+C:*

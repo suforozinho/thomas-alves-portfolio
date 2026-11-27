@@ -1,0 +1,75 @@
+---
+title: Europe in Numbers
+summary: Compare European countries on eight official Eurostat indicators, in English or Portuguese, with every view kept in a link you can share.
+result: Hand-built SVG charts lifted mobile Lighthouse performance from about 80 to 90–92.
+role: Solo project. Design, front end, API route and tests
+year: 2026
+stack: [Next.js 16, TypeScript, TanStack Query, d3-scale, d3-geo, next-intl, Zod, Playwright]
+live: https://eurostat-viewer.vercel.app/en
+repo: https://github.com/suforozinho/eurostat-viewer
+glance:
+  - A public data explorer. No sign-up, works on a phone, every view is a URL
+  - Eurostat's JSON-stat format parsed by my own tested parser, validated twice with Zod
+  - Recharts replaced with about 300 lines of SVG after measuring its cost
+  - Full English and European Portuguese interface, with locale-aware numbers
+  - Lighthouse 100 in every category on desktop, no axe violations in light or dark mode
+cover: ../../assets/projects/europe-in-numbers.png
+coverAlt: Line chart of the renewable energy share for Portugal, Sweden, Germany, Poland and Ireland from 2010 to 2025, with the indicator list on the left.
+order: 1
+featured: true
+---
+
+import Figure from '../../components/Figure.astro';
+import mapPt from '../../assets/projects/europe-in-numbers-map-pt.png';
+
+## Problem
+
+Eurostat publishes some of the best public data about Europe, but its own tools are built for statisticians. I wanted a page where anyone can compare a handful of countries on a few indicators that matter in daily life (unemployment, inflation, housing costs, internet use) in a few seconds, on a phone, and send the exact view to someone else.
+
+## Approach
+
+**The URL holds the whole view.** Language, indicator, countries, years, tab and chart-or-table all live in the query string. Reload, the back button and shared links work without any saved state.
+
+**One request per indicator.** Eurostat can't filter by a list of countries and by "country level" at the same time, and a full indicator is only about 1,000 cells. So the app fetches everything for an indicator once and filters in the browser. Changing countries or years never makes another request.
+
+**A thin, careful server route.** The browser only ever calls my own route, which accepts the eight catalogue ids and nothing else, so it can't be used as an open proxy. Responses are validated with Zod, parsed from JSON-stat into plain rows, validated again, and cached for 6 to 12 hours. Errors are cached for a minute, so an outage doesn't turn into a flood of retries.
+
+**Missing data stays visible.** Gaps in a line stay gaps. On the map, "no value this year" and "not covered by this dataset" look different, and Eurostat's flags (provisional, estimated, break in series) appear in tooltips and tables.
+
+<Figure
+  src={mapPt}
+  alt="Choropleth map of Europe with the interface in Portuguese, countries shaded by value and a legend of ranges."
+  caption="The map view in Portuguese. Country names come from the browser's Intl.DisplayNames."
+/>
+
+## Challenges
+
+### The chart library cost more than it gave
+
+Recharts was in my original plan. With it, mobile Lighthouse performance sat at 78–82: its redux and immer runtime and synchronous renders added about 450 ms of main-thread blocking. I replaced it with roughly 300 lines of SVG and `d3-scale`, with the geometry (paths with gaps, ticks, rounded bars, end labels that don't overlap) in small tested functions. Performance went to 90–92, and the charts gained arrow-key navigation with screen-reader announcements.
+
+### Eurostat doesn't always behave like its documentation
+
+Queries with no results return HTTP 200 with an empty dataset instead of a 400, so the parser treats any empty dimension as "no data". The inflation dataset was discontinued in 2026 and replaced. And right after a data release, the first request can take about 45 seconds instead of 1 to 3. The route now waits up to 55 seconds, and after 8 seconds the loading state tells the user that Eurostat is slow, rather than looking broken.
+
+### A click before the router is ready
+
+Next.js syncs the URL through `useSearchParams`, but a click in the first milliseconds after load, before the router is listening, could be lost. The fix shows the change immediately and writes it to the URL once the router is ready.
+
+## Outcome
+
+Lighthouse 12 on the deployed site, three runs each (24 Nov 2026):
+
+| Device  | Performance | Accessibility | Best practices | SEO |
+| ------- | ----------- | ------------- | -------------- | --- |
+| Desktop | 100         | 100           | 100            | 100 |
+| Mobile  | 90–92       | 100           | 100            | 100 |
+
+Mobile uses Lighthouse's simulated slow 4G and 4× CPU slowdown. Layout shift is 0.
+
+195 unit and component tests pass (run on 27 Nov 2026), covering every saved Eurostat response, malformed data, error codes, URL parsing and translation parity. Playwright runs the main journey, keyboard-only use and axe scans in light and dark mode against saved fixtures, so CI never calls Eurostat.
+
+## What I'd do differently
+
+- Measure a chart library's cost in a spike before building on it, instead of finding out after the charts were done.
+- Server-render the first chart for the default view. React hydration still costs about 350 ms of blocking time on mobile, and that's the main thing between 92 and 100.

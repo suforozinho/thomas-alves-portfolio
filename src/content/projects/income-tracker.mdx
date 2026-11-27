@@ -1,0 +1,78 @@
+---
+title: Income Tracker
+summary: Invoices in dollars and euros, income in reais. A full-stack app for a Brazilian contractor who bills foreign clients.
+result: Money stored as integers, gap-free invoice numbers, and tests proving one user can't touch another's data.
+role: Solo project. Product, design, full stack and tests
+year: 2026
+stack: [Next.js 16, TypeScript, PostgreSQL, Prisma, Auth.js, Zod, react-pdf, Playwright]
+live: https://income-tracker-demo.vercel.app
+repo: https://github.com/suforozinho/income-tracker
+glance:
+  - Built for my own situation as a contractor paid from abroad
+  - Every amount is an integer in the smallest unit, rounded in exactly one place
+  - Invoice numbers are assigned in a locked transaction, so they never skip or repeat
+  - Official Banco Central exchange rates, cached, with a manual fallback when the API is down
+  - Try the demo without signing up. Every visitor gets their own sandbox with invented data
+cover: ../../assets/projects/income-tracker.png
+coverAlt: Income dashboard with a year of invented income by month, a revenue-ceiling warning and a list of reminders.
+order: 2
+featured: true
+---
+
+import Figure from '../../components/Figure.astro';
+import payment from '../../assets/projects/income-tracker-payment.png';
+
+## Problem
+
+I'm a Brazilian contractor, and my clients pay in US dollars or euros. What counts as my income is the reais that reach my bank after the spread and fees, on the day they arrive. My spreadsheets got that wrong in small ways: income in the wrong month, float rounding, a forgotten invoice. I wanted a tool that gets those details right and shows how close I am to my revenue ceiling.
+
+## Approach
+
+**Money is never a float.** Every amount is an integer in its smallest unit: cents, centavos, hundredths of an hour, millionths of an exchange rate. One `money` module does all rounding, with exact `BigInt` division. Typed input like `"1,234.56"` is parsed straight to `123456`. The form, the invoice page and the PDF all call the same total function, so they always agree.
+
+**Status is derived, not stored.** Only Draft, Sent and Void are saved. Paid, partly paid and overdue are worked out from the payments and today's date in Brazil, so they can't drift out of sync.
+
+**Income is what actually arrived.** A payment stores the amount in the invoice's currency and the reais you received, next to the official PTAX reference rate for that day. The reais you typed are never overwritten.
+
+**Ownership is checked in one place.** Every server function takes the user id and filters every query by it. Another user's record returns the same 404 as a missing one, so ids can't be probed.
+
+```
+User ─┬─< Client ──< Invoice ─┬─< InvoiceItem    (quantity in hundredths, price in cents)
+      │                       └─< Payment        (amount received, BRL received, fees,
+      └── lastInvoiceNumber                       PTAX rate in millionths, bulletin used)
+
+ExchangeRate  (date, currency, buy/sell in millionths)  shared cache of Banco Central bulletins
+```
+
+## Challenges
+
+### Gap-free invoice numbers
+
+Invoice numbers can't skip or repeat. Drafts have no number. "Mark as sent" increments a per-user counter and assigns the number in one transaction, and the increment locks the user's row, so two sends at once get consecutive numbers and a failure rolls back. Sent invoices can't be deleted, only voided, and a void invoice keeps its number.
+
+### Exchange rates on weekends and holidays
+
+Banco Central publishes no bulletin on weekends or holidays. The service asks for the 10 days up to the payment date and takes the latest closing bulletin on or before it, so a Saturday uses Friday's rate, or Thursday's when Friday is a holiday. Every bulletin is cached and shared. If the API is down, after 5 seconds the form switches to entering a rate by hand. The server looks the rate up again on save instead of trusting the browser.
+
+<Figure
+  src={payment}
+  alt="Record payment form with the amount in dollars, the reais received, and the PTAX reference rate with the difference shown."
+  caption="Recording a payment: the reais received next to the official rate for that day. Invented data."
+/>
+
+### Knowing what not to build
+
+Taxes on exported services depend on conditions that accountants argue about, and the tax reform is changing them. The app records and displays but doesn't calculate tax. It offers a set-aside percentage labelled "not tax advice", and the revenue ceiling is a number you set, with presets rather than hard-coded rules.
+
+## Outcome
+
+66 unit tests pass (run on 27 Nov 2026), covering money, dates, invoice status, the revenue ceiling, validation and PDF rendering. Integration tests against a real Postgres database cover ownership, numbering, payments and the exchange-rate fallback. One of them shows that user B can't list, read, edit, send, void, duplicate, delete or pay user A's clients and invoices.
+
+The end-to-end test signs in to the demo, creates a client and a three-item invoice, sends it, downloads the PDF, blocks the rate API to force a manual rate, records the payment, and checks that the dashboard total grew by exactly the reais entered.
+
+The public demo uses a separate database with invented data only. No real client, amount or bank detail is in the repository or the screenshots.
+
+## What I'd do differently
+
+- Design for a second company per user from the start. It's next on my list, and it means a new `Company` table between `User` and everything else, with every ownership filter moving with it.
+- Build the Portuguese interface alongside the English one. The users are Brazilian, even if their invoices are in English.

@@ -1,0 +1,109 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import CopyEmail from '../../components/CopyEmail.astro';
+import ScrollPre from '../../components/mdx/ScrollPre.astro';
+import ScrollTable from '../../components/mdx/ScrollTable.astro';
+import { getProjects } from '../../lib/projects';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(i + 1) % projects.length]! },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project, next } = Astro.props;
+const { title, summary, role, year, stack, live, repo, video, glance, cover, coverAlt } = project.data;
+const { Content } = await render(project);
+
+const og = await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'png' });
+---
+
+<Base title={title} description={summary} ogImage={og.src} ogType="article">
+  <article>
+    <header class="wrap pt-10 sm:pt-14">
+      <a href="/projects" class="link text-sm font-medium">
+        All projects
+      </a>
+      <p class="eyebrow mt-8">
+        {year} · {role}
+      </p>
+      <h1 class="mt-3 text-2xl font-semibold">{title}</h1>
+      <p class="mt-4 max-w-[40rem] text-lg text-muted">{summary}</p>
+      <ul class="mt-5 flex flex-wrap gap-1.5" aria-label="Stack">
+        {stack.map((s) => (
+          <li class="tag">{s}</li>
+        ))}
+      </ul>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a class="btn btn-primary" href={live}>
+          Live demo
+        </a>
+        <a class="btn" href={repo}>
+          Code on GitHub
+        </a>
+        {video && (
+          <a class="btn" href={video}>
+            Watch the video
+          </a>
+        )}
+      </div>
+    </header>
+
+    <div class="wrap mt-10">
+      <Image
+        src={cover}
+        alt={coverAlt}
+        widths={[640, 960, 1344, 2000]}
+        sizes="(min-width: 68rem) 65rem, calc(100vw - 2rem)"
+        loading="eager"
+        fetchpriority="high"
+        class="w-full rounded-xl border border-border"
+      />
+    </div>
+
+    <div class="wrap mt-12 grid gap-12 lg:grid-cols-[1fr_18rem] lg:gap-16">
+      <aside class="order-first lg:order-last" aria-labelledby="glance-heading">
+        <div class="rounded-xl border border-border bg-surface p-5 lg:sticky lg:top-6">
+          <h2 id="glance-heading" class="eyebrow">
+            At a glance
+          </h2>
+          <ul class="mt-3 space-y-2.5 text-sm">
+            {glance.map((line) => (
+              <li class="flex gap-2.5">
+                <span class="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+      <div class="prose min-w-0">
+        <Content components={{ pre: ScrollPre, table: ScrollTable }} />
+      </div>
+    </div>
+  </article>
+
+  <nav class="wrap mt-16" aria-label="More">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <a
+        href={`/projects/${next.id}`}
+        class="card-lift block rounded-xl border border-border bg-surface p-6 no-underline"
+      >
+        <span class="eyebrow">Next project</span>
+        <span class="mt-2 block text-lg font-semibold">{next.data.title}</span>
+        <span class="mt-1 block text-sm text-muted">{next.data.result}</span>
+      </a>
+      <div class="rounded-xl border border-border bg-surface p-6">
+        <p class="eyebrow">Want to talk about this project?</p>
+        <div class="mt-3">
+          <CopyEmail />
+        </div>
+      </div>
+    </div>
+  </nav>
+</Base>

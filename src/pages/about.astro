@@ -1,0 +1,197 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import portrait from '../assets/thomas-alves.png';
+import { hasCv, site } from '../site';
+
+interface Job {
+  role: string;
+  company: string;
+  dates: string;
+  place?: string;
+  points: string[];
+  tech?: string;
+}
+
+const experience: Job[] = [
+  {
+    role: 'Front-end developer (contract)',
+    company: 'AzureBrasil.cloud',
+    dates: 'Nov 2025 – now',
+    place: 'Remote',
+    points: [
+      'PowerMonitor, a dashboard for Power BI and Microsoft Fabric capacities: built scheduling that pauses and resumes capacities on a timetable, and autoscaling from user-defined rules, so teams no longer check them by hand.',
+      'Built Microsoft Teams, Slack, Telegram and WhatsApp integrations, with per-channel control over which notifications each user receives.',
+      'Built user profiles with role-based permissions, so admins decide which pages and actions each person can access.',
+      'These features helped grow the customer base from almost none to more than 20 clients.',
+      'PowerAta, which turns Teams meeting transcripts into AI summaries you can chat with: built the whole front end, responsive on desktop and mobile.',
+    ],
+    tech: 'Vue.js, TypeScript, C#, .NET',
+  },
+  {
+    role: 'Developer',
+    company: 'Prefeitura de Aracruz (city government)',
+    dates: 'Jul 2025 – Nov 2025',
+    place: 'Aracruz, Brazil · on-site',
+    points: [
+      'Built and maintained a Trello-style project platform in PHP and Laravel (tasks, assignees, dependencies, in-task chat with image attachments, categories) that gave managers one place to see every project’s goal, status and team.',
+      'Fixed critical bugs in the in-house WhatsApp support app (React, Node.js) that sent messages to the wrong agent and kept people from reaching support, and shipped performance improvements.',
+      'Laid the groundwork to replace the chatbot’s flowchart logic with an AI chatbot connected to the internal API.',
+    ],
+  },
+  {
+    role: 'Full-time volunteer',
+    company: 'United Kingdom',
+    dates: 'Jan 2023 – Dec 2024',
+    points: ['Two years of full-time volunteer service in the UK, communicating in English every day.'],
+  },
+  {
+    role: 'Front-end developer',
+    company: 'Mundiware Systems',
+    dates: 'Nov 2021 – Apr 2022',
+    place: 'Remote',
+    points: [
+      'Built pixel-accurate front ends for Brazilian news portals, including Tribuna Online, Folha de Londrina, Enfoco and A Tarde.',
+      'Mentored junior developers and helped keep code standards consistent across projects.',
+    ],
+  },
+  {
+    role: 'Web developer',
+    company: 'Claims.io',
+    dates: 'Feb 2018 – Dec 2019',
+    place: 'Remote, for a team in Australia',
+    points: [
+      'Maintained and extended an insurance claims application in production, built with Angular 1.',
+      'Helped with designs and with the migration from Angular to Vue.js, and later to React.',
+    ],
+  },
+];
+
+const stack = [
+  {
+    area: 'Front end',
+    items: 'React, Vue.js, TypeScript, Next.js, Astro, Tailwind CSS, TanStack Query, Redux, MobX, accessibility',
+  },
+  { area: 'Back end', items: 'Node.js (REST APIs), PostgreSQL, Prisma, PHP and Laravel, C# and .NET, SQL' },
+  { area: 'Integrations', items: 'Microsoft Teams, Slack, Telegram, WhatsApp, third-party REST APIs' },
+  { area: 'Quality', items: 'Vitest, Testing Library, Playwright, axe, GitHub Actions' },
+  { area: 'Earlier', items: 'Angular 1' },
+];
+---
+
+<Base
+  title="About"
+  description="Thomas Alves: front-end developer in Brazil (UTC−3) with nearly four years on remote teams. Experience, stack and how I work."
+>
+  <div class="wrap pt-12 sm:pt-16">
+    <div class="flex items-center gap-5">
+      <Image
+        src={portrait}
+        alt="Portrait of Thomas Alves, smiling."
+        widths={[160, 320]}
+        sizes="5rem"
+        loading="eager"
+        class="size-20 rounded-full border border-border object-cover object-[50%_35%]"
+      />
+      <h1 class="text-2xl font-semibold">About</h1>
+    </div>
+
+    <div class="prose mt-8 text-lg">
+      <p>
+        I'm a front-end developer with nearly four years of professional experience, mostly on remote teams, and I'm
+        comfortable on the back end too (Node.js, PHP and Laravel, C# and .NET, SQL).
+      </p>
+      <p>
+        At AzureBrasil.cloud I build PowerMonitor, a dashboard that helps organisations monitor and automatically scale
+        their Power BI and Microsoft Fabric capacities, and PowerAta, an AI assistant that summarises Microsoft Teams
+        meetings.
+      </p>
+      <p>
+        I care about clean, maintainable code, interfaces that work well on any screen, and shipping features that
+        people actually use.
+      </p>
+    </div>
+
+    <section class="mt-16" aria-labelledby="how-heading">
+      <h2 id="how-heading" class="text-xl font-semibold">
+        How I work
+      </h2>
+      <dl class="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        <div>
+          <dt class="eyebrow">Contract</dt>
+          <dd class="mt-1">I work remotely as an independent contractor, through my own Brazilian company.</dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Time zone</dt>
+          <dd class="mt-1">
+            {site.location}, {site.timeZone}.
+          </dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Languages</dt>
+          <dd class="mt-1">English (fluent) and Portuguese (native).</dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Remote experience</dt>
+          <dd class="mt-1">Most of my work since 2018 has been remote, with teams in Australia and Brazil.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="mt-16" aria-labelledby="experience-heading">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="experience-heading" class="text-xl font-semibold">
+          Experience
+        </h2>
+        {hasCv && (
+          <a class="link text-sm font-medium" href={site.cvPath} download>
+            Download CV (PDF)
+          </a>
+        )}
+      </div>
+      <ol class="mt-6 space-y-10">
+        {experience.map((job) => (
+          <li class="grid gap-2 sm:grid-cols-[11rem_1fr] sm:gap-8">
+            <p class="eyebrow pt-1">{job.dates}</p>
+            <div>
+              <h3 class="text-lg font-semibold">
+                {job.role} <span class="font-normal text-muted">· {job.company}</span>
+              </h3>
+              {job.place && <p class="text-sm text-muted">{job.place}</p>}
+              <ul class="mt-3 list-disc space-y-1.5 pl-5 marker:text-muted">
+                {job.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+              {job.tech && <p class="mt-3 text-sm text-muted">Tech: {job.tech}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="mt-16" aria-labelledby="stack-heading">
+      <h2 id="stack-heading" class="text-xl font-semibold">
+        Stack
+      </h2>
+      <dl class="mt-6 divide-y divide-border border-y border-border">
+        {stack.map((group) => (
+          <div class="grid gap-1 py-4 sm:grid-cols-[11rem_1fr] sm:gap-8">
+            <dt class="eyebrow pt-0.5">{group.area}</dt>
+            <dd>{group.items}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="mt-16" aria-labelledby="education-heading">
+      <h2 id="education-heading" class="text-xl font-semibold">
+        Education
+      </h2>
+      <p class="mt-4">
+        Technical secondary school in computing, EEEFM Narceu de Paiva Filho, 2018–2020. Networking, programming and
+        hardware maintenance alongside the regular curriculum.
+      </p>
+    </section>
+  </div>
+</Base>
