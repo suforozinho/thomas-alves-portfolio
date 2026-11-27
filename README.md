@@ -29,13 +29,6 @@ It's a static site with no framework JavaScript, built with Astro.
 | Analytics     | None                                                                                                               | Nothing to disclose, no consent banner                                                                                                                                                       |
 | Link checks   | My own script, `scripts/check-links.ts`, instead of linkinator                                                     | The site uses clean URLs (`/about` served from `about.html`), which generic checkers don't map. LinkedIn answers every bot with HTTP 999, so it's skipped                                    |
 
-## Adding a project
-
-1. Put a screenshot in `src/assets/projects/` (wider than 1344 px, no real personal data).
-2. Copy one of the files in `src/content/projects/` and edit the front matter. The schema in `src/content.config.ts` says what each field is for.
-3. Set `order` and `featured`. The home page shows the first three featured projects, in order.
-4. Write the case study under the same five headings. An end-to-end test checks them.
-
 ## Quality
 
 Measured on 27 Nov 2026 against the local production build:
@@ -61,11 +54,3 @@ npm run lhci         # Lighthouse CI against dist/
 npm run links        # every link in dist/
 npm run og           # re-render the default social image after changing src/site.ts
 ```
-
-## Before launch
-
-- [x] Real email address in `src/site.ts`. Vercel builds fail if it's an `@example.com` placeholder.
-- [x] English CV at `public/thomas-alves-cv.pdf`. CV links appear in the header, footer, About and Contact once the file exists.
-- [ ] `SITE_URL` set in Vercel to the final domain, for canonical links, the sitemap and social images.
-- [ ] The CV's "Portfolio" link and email updated to the new domain and the site's address, then the PDF replaced.
-- [ ] Old site redirects or points here.
