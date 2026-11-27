@@ -3,6 +3,8 @@
 The source of my portfolio site: who I am, four projects written up as case studies, and a one-click way to reach me.
 It's a static site with no framework JavaScript, built with Astro.
 
+**Live: [thomas-alves-portfolio.vercel.app](https://thomas-alves-portfolio.vercel.app/)** · [![CI](https://github.com/suforozinho/thomas-alves-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/suforozinho/thomas-alves-portfolio/actions/workflows/ci.yml)
+
 ## Pages
 
 | Page             | Its job                                                               |
@@ -34,7 +36,7 @@ It's a static site with no framework JavaScript, built with Astro.
 Measured on 27 Nov 2026 against the local production build:
 
 - **Lighthouse** (mobile settings, 3 runs each): 100 in all four categories on `/` and `/projects/europe-in-numbers`. LCP 0.75 s and 1.6 s, total blocking time 0 ms, layout shift 0.
-- **Playwright**, 90 tests on a desktop and a phone profile: every page has one `h1`, a description and a social image. Axe reports no violations in light or dark mode. Pages fit 360 px. The skip link, theme toggle, copy button, case-study template and 404 all work.
+- **Playwright**, 92 tests on a desktop and a phone profile: every page has one `h1`, a description, a clean canonical URL and a social image. Axe reports no violations in light or dark mode. Pages fit 360 px. The skip link, theme toggle, copy button, case-study template and 404 all work.
 - **Links**: every internal link resolves, and every demo and repo link answers.
 
 CI runs all three on every push, plus the link check every Monday. The Lighthouse budget is 95 in every category, with LCP ≤ 2.5 s, TBT ≤ 200 ms and CLS ≤ 0.1.

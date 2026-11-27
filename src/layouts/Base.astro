@@ -18,7 +18,10 @@ interface Props {
 const { title, description = site.description, ogImage = defaultOgImage.src, ogType = 'website' } = Astro.props;
 
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// With build.format 'file', the build sees paths like /about.html and /index.html.
+// Vercel serves (and redirects to) /about and /, so those are the canonical addresses.
+const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
+const canonical = new URL(cleanPath, Astro.site);
 const ogImageUrl = new URL(ogImage, Astro.site);
 ---
 

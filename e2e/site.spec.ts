@@ -27,6 +27,11 @@ for (const path of pages) {
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{50,}/);
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https?:\/\/.+\.png$/);
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+      // The canonical URL is the clean address Vercel serves, not the .html file behind it.
+      const canonical = new URL((await page.locator('link[rel="canonical"]').getAttribute('href')) ?? '');
+      expect(canonical.pathname).toBe(path);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical.href);
     });
 
     for (const colorScheme of ['light', 'dark'] as const) {
